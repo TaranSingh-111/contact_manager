@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entities/contact.dart';
+
 part 'contact_event.freezed.dart';
 
 @freezed
@@ -16,4 +18,10 @@ sealed class ContactEvent with _$ContactEvent {
   const factory ContactEvent.refreshContacts({
     @Default(30) int limit,
   }) = RefreshContacts;
+
+  const factory ContactEvent.addContact(Contact contact) = AddContact;
+
+  const factory ContactEvent.updateContact(Contact contact) = UpdateContact;
+
+  const factory ContactEvent.deleteContact(int id) = DeleteContact;
 }

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../core/exceptions/contact_exception.dart';
 import '../models/contact_model.dart';
 
 class ContactRemoteDataSource {
@@ -18,7 +19,7 @@ class ContactRemoteDataSource {
 
   static const _selectFields = 'firstName,lastName,email,phone';
 
-  Future<List<ContactModel>> getContacts({
+  Future<({List<ContactModel> items, int total, int skip, int limit})> getContacts({
     required int limit,
     required int skip,
   }) => _guard(() async {
@@ -33,13 +34,69 @@ class ContactRemoteDataSource {
     }
 
     final users = data['users'];
-    if (users is! List) {
-      return const [];
+    final items = users is! List
+        ? const <ContactModel>[]
+        : users
+              .whereType()
+              .map(
+                (json) => ContactModel.fromJson(
+                  Map<String, dynamic>.from(json as Map),
+                ),
+              )
+              .toList();
+
+    final total = data['total'] is int ? data['total'] as int : items.length;
+    final responseSkip = data['skip'] is int ? data['skip'] as int : skip;
+    final responseLimit = data['limit'] is int ? data['limit'] as int : limit;
+
+    return (
+    items: items,
+    total: total,
+    skip: responseSkip,
+    limit: responseLimit,
+    );
+  });
+
+  Future<ContactModel> addContact(ContactModel contact) => _guard(() async {
+    final res = await _dio.post(
+    '/users/add',
+    data: {
+      'firstName': contact.firstName,
+      'lastName': contact.lastName,
+      'email': contact.email,
+      'phone': contact.phone,
+    },
+    );
+
+    final data = res.data;
+    if (data == null) {
+      throw const FormatException('Empty Response Body');
     }
 
-    return users.map((json) {
-      return ContactModel.fromJson(Map<String, dynamic>.from(json as Map));
-    }).toList();
+    return ContactModel.fromJson(data);
+  });
+
+  Future<ContactModel> updateContact(ContactModel contact) => _guard(() async {
+    final res = await _dio.put(
+    '/users/${contact.id}',
+    data: {
+      'firstName': contact.firstName,
+      'lastName': contact.lastName,
+      'email': contact.email,
+      'phone': contact.phone,
+    },
+    );
+
+    final data = res.data;
+    if (data == null) {
+      throw const FormatException('Empty Response Body');
+    }
+
+    return ContactModel.fromJson(data);
+  });
+
+  Future<void> deleteContact(int id) => _guard(() async {
+    await _dio.delete('/users/$id');
   });
 
   Future<T> _guard<T>(Future<T> Function() call) async {
@@ -67,14 +124,4 @@ class ContactRemoteDataSource {
       throw ContactException(message, statusCode: e.response?.statusCode);
     }
   }
-}
-
-class ContactException implements Exception {
-  ContactException(this.message, {this.statusCode});
-
-  final String message;
-  final int? statusCode;
-
-  @override
-  String toString() => message;
 }

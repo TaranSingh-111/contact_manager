@@ -13,6 +13,9 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
     on<LoadContacts>(_onLoadContacts);
     on<LoadMoreContacts>(_onLoadMoreContacts);
     on<RefreshContacts>(_onRefreshContacts);
+    on<AddContact>(_onAddContacts);
+    on<UpdateContact>(_onUpdateContact);
+    on<DeleteContact>(_onDeleteContact);
   }
 
   Future<void> _onLoadContacts(
@@ -28,7 +31,29 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
     );
 
     try {
-      final fetched = await _contactRepo.fetchContacts(
+      final localContacts = await _contactRepo.fetchContacts(
+        limit: event.limit,
+        skip: event.skip,
+      );
+
+      if (localContacts.isNotEmpty) {
+        emit(
+          state.copyWith(
+            status: ContactLoadStatus.success,
+            contacts: localContacts,
+            limit: event.limit,
+            skip: event.skip + localContacts.length,
+            hasMore: localContacts.length >= event.limit,
+            errorMessage: null,
+          ),
+        );
+      }
+
+      emit(state.copyWith(isSyncing: true));
+
+      await _contactRepo.syncContacts(limit: event.limit, skip: event.skip);
+
+      final syncedContacts = await _contactRepo.fetchContacts(
         limit: event.limit,
         skip: event.skip,
       );
@@ -36,18 +61,22 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
       emit(
         state.copyWith(
           status: ContactLoadStatus.success,
-          contacts: fetched,
+          contacts: syncedContacts,
           limit: event.limit,
-          skip: event.skip + fetched.length,
-          hasMore: fetched.length >= event.limit,
+          skip: event.skip + syncedContacts.length,
+          hasMore: syncedContacts.length >= event.limit,
+          isSyncing: false,
           errorMessage: null,
         ),
       );
     } catch (e) {
       emit(
         state.copyWith(
-          status: ContactLoadStatus.error,
-          errorMessage: e.toString(),
+          status: state.contacts.isEmpty
+              ? ContactLoadStatus.error
+              : ContactLoadStatus.success,
+          isSyncing: false,
+          errorMessage: state.contacts.isEmpty ? e.toString() : null,
         ),
       );
     }
@@ -70,6 +99,10 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
     );
 
     try {
+      //get next page from api to db
+      await _contactRepo.syncContacts(limit: event.limit, skip: state.skip);
+
+      //get from db
       final nextBatch = await _contactRepo.fetchContacts(
         limit: event.limit,
         skip: state.skip,
@@ -86,6 +119,26 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
         ),
       );
     } catch (e) {
+      //if api failed
+      final cachedBatch = await _contactRepo.fetchContacts(
+        limit: event.limit,
+        skip: state.skip,
+      );
+
+      if (cachedBatch.isNotEmpty) {
+        emit(
+          state.copyWith(
+            paginationStatus: PaginationStatus.idle,
+            contacts: [...state.contacts, ...cachedBatch],
+            limit: event.limit,
+            skip: state.skip + cachedBatch.length,
+            hasMore: cachedBatch.length >= event.limit,
+            paginationErrorMessage: null,
+          ),
+        );
+        return;
+      }
+
       emit(
         state.copyWith(
           paginationStatus: PaginationStatus.error,
@@ -99,15 +152,20 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
     RefreshContacts event,
     Emitter<ContactState> emit,
   ) async {
+    //keeping contacts visible while syncing
     emit(
       state.copyWith(
-        status: ContactLoadStatus.loading,
+        isSyncing: true,
         errorMessage: null,
         paginationErrorMessage: null,
       ),
     );
 
     try {
+      //from api at page 0
+      await _contactRepo.syncContacts(limit: event.limit, skip: 0);
+
+      //read from db at page 0
       final refreshed = await _contactRepo.fetchContacts(
         limit: event.limit,
         skip: 0,
@@ -120,13 +178,102 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
           limit: event.limit,
           skip: refreshed.length,
           hasMore: refreshed.length >= event.limit,
+          isSyncing: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      //keep existing contacts on screen if offline/sync fails
+      emit(
+        state.copyWith(
+          status: state.contacts.isEmpty
+              ? ContactLoadStatus.error
+              : ContactLoadStatus.success,
+          isSyncing: false,
+          errorMessage: state.contacts.isEmpty ? e.toString() : null,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onAddContacts(
+    AddContact event,
+    Emitter<ContactState> emit,
+  ) async {
+    emit(state.copyWith(isSyncing: true, errorMessage: null));
+
+    try {
+      final added = await _contactRepo.addContact(event.contact);
+
+      emit(
+        state.copyWith(
+          status: ContactLoadStatus.success,
+          contacts: [added, ...state.contacts],
+          skip: state.skip + 1,
+          isSyncing: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(isSyncing: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateContact(
+    UpdateContact event,
+    Emitter<ContactState> emit,
+  ) async {
+    emit(state.copyWith(isSyncing: true, errorMessage: null));
+
+    try {
+      final updated = await _contactRepo.updateContact(event.contact);
+
+      final updatedList = state.contacts
+          .map((c) => c.id == updated.id ? updated : c)
+          .toList();
+
+      emit(
+        state.copyWith(
+          status: ContactLoadStatus.success,
+          contacts: updatedList,
+          isSyncing: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(isSyncing: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onDeleteContact(
+    DeleteContact event,
+    Emitter<ContactState> emit,
+  ) async {
+    emit(state.copyWith(isSyncing: true, errorMessage: null));
+
+    try {
+      await _contactRepo.deleteContact(event.id);
+
+      final updatedList =
+      state.contacts.where((c) => c.id != event.id).toList();
+      final updatedSkip =
+      updatedList.length < state.contacts.length && state.skip > 0
+          ? state.skip - 1
+          : state.skip;
+
+      emit(
+        state.copyWith(
+          status: ContactLoadStatus.success,
+          contacts: updatedList,
+          skip: updatedSkip,
+          isSyncing: false,
           errorMessage: null,
         ),
       );
     } catch (e) {
       emit(
         state.copyWith(
-          status: ContactLoadStatus.error,
+          isSyncing: false,
           errorMessage: e.toString(),
         ),
       );

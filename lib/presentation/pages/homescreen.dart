@@ -5,6 +5,8 @@ import '../../domain/entities/contact.dart';
 import '../bloc/contact_bloc.dart';
 import '../bloc/contact_event.dart';
 import '../bloc/contact_state.dart';
+import 'contact_details_page.dart';
+import 'contact_form_screen.dart';
 
 class Homescreen extends StatefulWidget {
   const Homescreen({super.key});
@@ -38,6 +40,14 @@ class _HomescreenState extends State<Homescreen> {
     context.read<ContactBloc>().add(const ContactEvent.refreshContacts());
   }
 
+  void _openAddContactForm() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const ContactFormScreen(),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _scrollController
@@ -50,6 +60,10 @@ class _HomescreenState extends State<Homescreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Contacts')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openAddContactForm,
+        child: const Icon(Icons.add),
+      ),
       body: BlocBuilder<ContactBloc, ContactState>(
         builder: (context, state) {
           if (state.status == ContactLoadStatus.initial ||
@@ -89,8 +103,8 @@ class _HomescreenState extends State<Homescreen> {
             return RefreshIndicator(
               onRefresh: _onRefresh,
               child: ListView(
-                children: [
-                  const SizedBox(height: 200),
+                children: const [
+                  SizedBox(height: 200),
                   Center(child: Text('No contacts found')),
                 ],
               ),
@@ -162,6 +176,13 @@ class _ContactTile extends StatelessWidget {
       title: Text('${contact.firstName} ${contact.lastName}'),
       subtitle: Text('${contact.email}\n${contact.phone}'),
       isThreeLine: true,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ContactDetailsPage(contact: contact),
+          ),
+        );
+      },
     );
   }
 }

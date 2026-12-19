@@ -14,61 +14,30 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ContactEvent {
 
- int get limit;
-/// Create a copy of ContactEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$ContactEventCopyWith<ContactEvent> get copyWith => _$ContactEventCopyWithImpl<ContactEvent>(this as ContactEvent, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactEvent&&(identical(other.limit, limit) || other.limit == limit));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContactEvent);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,limit);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ContactEvent(limit: $limit)';
+  return 'ContactEvent()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ContactEventCopyWith<$Res>  {
-  factory $ContactEventCopyWith(ContactEvent value, $Res Function(ContactEvent) _then) = _$ContactEventCopyWithImpl;
-@useResult
-$Res call({
- int limit
-});
-
-
-
-
-}
-/// @nodoc
-class _$ContactEventCopyWithImpl<$Res>
-    implements $ContactEventCopyWith<$Res> {
-  _$ContactEventCopyWithImpl(this._self, this._then);
-
-  final ContactEvent _self;
-  final $Res Function(ContactEvent) _then;
-
-/// Create a copy of ContactEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? limit = null,}) {
-  return _then(_self.copyWith(
-limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-
+class $ContactEventCopyWith<$Res>  {
+$ContactEventCopyWith(ContactEvent _, $Res Function(ContactEvent) __);
 }
 
 
@@ -86,13 +55,16 @@ extension ContactEventPatterns on ContactEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoadContacts value)?  loadContacts,TResult Function( LoadMoreContacts value)?  loadMoreContacts,TResult Function( RefreshContacts value)?  refreshContacts,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoadContacts value)?  loadContacts,TResult Function( LoadMoreContacts value)?  loadMoreContacts,TResult Function( RefreshContacts value)?  refreshContacts,TResult Function( AddContact value)?  addContact,TResult Function( UpdateContact value)?  updateContact,TResult Function( DeleteContact value)?  deleteContact,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that);case _:
+return refreshContacts(_that);case AddContact() when addContact != null:
+return addContact(_that);case UpdateContact() when updateContact != null:
+return updateContact(_that);case DeleteContact() when deleteContact != null:
+return deleteContact(_that);case _:
   return orElse();
 
 }
@@ -110,13 +82,16 @@ return refreshContacts(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoadContacts value)  loadContacts,required TResult Function( LoadMoreContacts value)  loadMoreContacts,required TResult Function( RefreshContacts value)  refreshContacts,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoadContacts value)  loadContacts,required TResult Function( LoadMoreContacts value)  loadMoreContacts,required TResult Function( RefreshContacts value)  refreshContacts,required TResult Function( AddContact value)  addContact,required TResult Function( UpdateContact value)  updateContact,required TResult Function( DeleteContact value)  deleteContact,}){
 final _that = this;
 switch (_that) {
 case LoadContacts():
 return loadContacts(_that);case LoadMoreContacts():
 return loadMoreContacts(_that);case RefreshContacts():
-return refreshContacts(_that);}
+return refreshContacts(_that);case AddContact():
+return addContact(_that);case UpdateContact():
+return updateContact(_that);case DeleteContact():
+return deleteContact(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -130,13 +105,16 @@ return refreshContacts(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoadContacts value)?  loadContacts,TResult? Function( LoadMoreContacts value)?  loadMoreContacts,TResult? Function( RefreshContacts value)?  refreshContacts,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoadContacts value)?  loadContacts,TResult? Function( LoadMoreContacts value)?  loadMoreContacts,TResult? Function( RefreshContacts value)?  refreshContacts,TResult? Function( AddContact value)?  addContact,TResult? Function( UpdateContact value)?  updateContact,TResult? Function( DeleteContact value)?  deleteContact,}){
 final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that);case _:
+return refreshContacts(_that);case AddContact() when addContact != null:
+return addContact(_that);case UpdateContact() when updateContact != null:
+return updateContact(_that);case DeleteContact() when deleteContact != null:
+return deleteContact(_that);case _:
   return null;
 
 }
@@ -153,12 +131,15 @@ return refreshContacts(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int limit,  int skip)?  loadContacts,TResult Function( int limit)?  loadMoreContacts,TResult Function( int limit)?  refreshContacts,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int limit,  int skip)?  loadContacts,TResult Function( int limit)?  loadMoreContacts,TResult Function( int limit)?  refreshContacts,TResult Function( Contact contact)?  addContact,TResult Function( Contact contact)?  updateContact,TResult Function( int id)?  deleteContact,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that.limit,_that.skip);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that.limit);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that.limit);case _:
+return refreshContacts(_that.limit);case AddContact() when addContact != null:
+return addContact(_that.contact);case UpdateContact() when updateContact != null:
+return updateContact(_that.contact);case DeleteContact() when deleteContact != null:
+return deleteContact(_that.id);case _:
   return orElse();
 
 }
@@ -176,12 +157,15 @@ return refreshContacts(_that.limit);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int limit,  int skip)  loadContacts,required TResult Function( int limit)  loadMoreContacts,required TResult Function( int limit)  refreshContacts,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int limit,  int skip)  loadContacts,required TResult Function( int limit)  loadMoreContacts,required TResult Function( int limit)  refreshContacts,required TResult Function( Contact contact)  addContact,required TResult Function( Contact contact)  updateContact,required TResult Function( int id)  deleteContact,}) {final _that = this;
 switch (_that) {
 case LoadContacts():
 return loadContacts(_that.limit,_that.skip);case LoadMoreContacts():
 return loadMoreContacts(_that.limit);case RefreshContacts():
-return refreshContacts(_that.limit);}
+return refreshContacts(_that.limit);case AddContact():
+return addContact(_that.contact);case UpdateContact():
+return updateContact(_that.contact);case DeleteContact():
+return deleteContact(_that.id);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -195,12 +179,15 @@ return refreshContacts(_that.limit);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int limit,  int skip)?  loadContacts,TResult? Function( int limit)?  loadMoreContacts,TResult? Function( int limit)?  refreshContacts,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int limit,  int skip)?  loadContacts,TResult? Function( int limit)?  loadMoreContacts,TResult? Function( int limit)?  refreshContacts,TResult? Function( Contact contact)?  addContact,TResult? Function( Contact contact)?  updateContact,TResult? Function( int id)?  deleteContact,}) {final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that.limit,_that.skip);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that.limit);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that.limit);case _:
+return refreshContacts(_that.limit);case AddContact() when addContact != null:
+return addContact(_that.contact);case UpdateContact() when updateContact != null:
+return updateContact(_that.contact);case DeleteContact() when deleteContact != null:
+return deleteContact(_that.id);case _:
   return null;
 
 }
@@ -215,12 +202,12 @@ class LoadContacts implements ContactEvent {
   const LoadContacts({this.limit = 30, this.skip = 0});
   
 
-@override@JsonKey() final  int limit;
+@JsonKey() final  int limit;
 @JsonKey() final  int skip;
 
 /// Create a copy of ContactEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $LoadContactsCopyWith<LoadContacts> get copyWith => _$LoadContactsCopyWithImpl<LoadContacts>(this, _$identity);
 
@@ -246,7 +233,7 @@ String toString() {
 /// @nodoc
 abstract mixin class $LoadContactsCopyWith<$Res> implements $ContactEventCopyWith<$Res> {
   factory $LoadContactsCopyWith(LoadContacts value, $Res Function(LoadContacts) _then) = _$LoadContactsCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  int limit, int skip
 });
@@ -265,7 +252,7 @@ class _$LoadContactsCopyWithImpl<$Res>
 
 /// Create a copy of ContactEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? limit = null,Object? skip = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? limit = null,Object? skip = null,}) {
   return _then(LoadContacts(
 limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
 as int,skip: null == skip ? _self.skip : skip // ignore: cast_nullable_to_non_nullable
@@ -283,11 +270,11 @@ class LoadMoreContacts implements ContactEvent {
   const LoadMoreContacts({this.limit = 30});
   
 
-@override@JsonKey() final  int limit;
+@JsonKey() final  int limit;
 
 /// Create a copy of ContactEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $LoadMoreContactsCopyWith<LoadMoreContacts> get copyWith => _$LoadMoreContactsCopyWithImpl<LoadMoreContacts>(this, _$identity);
 
@@ -313,7 +300,7 @@ String toString() {
 /// @nodoc
 abstract mixin class $LoadMoreContactsCopyWith<$Res> implements $ContactEventCopyWith<$Res> {
   factory $LoadMoreContactsCopyWith(LoadMoreContacts value, $Res Function(LoadMoreContacts) _then) = _$LoadMoreContactsCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  int limit
 });
@@ -332,7 +319,7 @@ class _$LoadMoreContactsCopyWithImpl<$Res>
 
 /// Create a copy of ContactEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? limit = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? limit = null,}) {
   return _then(LoadMoreContacts(
 limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
 as int,
@@ -349,11 +336,11 @@ class RefreshContacts implements ContactEvent {
   const RefreshContacts({this.limit = 30});
   
 
-@override@JsonKey() final  int limit;
+@JsonKey() final  int limit;
 
 /// Create a copy of ContactEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $RefreshContactsCopyWith<RefreshContacts> get copyWith => _$RefreshContactsCopyWithImpl<RefreshContacts>(this, _$identity);
 
@@ -379,7 +366,7 @@ String toString() {
 /// @nodoc
 abstract mixin class $RefreshContactsCopyWith<$Res> implements $ContactEventCopyWith<$Res> {
   factory $RefreshContactsCopyWith(RefreshContacts value, $Res Function(RefreshContacts) _then) = _$RefreshContactsCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  int limit
 });
@@ -398,9 +385,225 @@ class _$RefreshContactsCopyWithImpl<$Res>
 
 /// Create a copy of ContactEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? limit = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? limit = null,}) {
   return _then(RefreshContacts(
 limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AddContact implements ContactEvent {
+  const AddContact(this.contact);
+  
+
+ final  Contact contact;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AddContactCopyWith<AddContact> get copyWith => _$AddContactCopyWithImpl<AddContact>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddContact&&(identical(other.contact, contact) || other.contact == contact));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,contact);
+
+@override
+String toString() {
+  return 'ContactEvent.addContact(contact: $contact)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AddContactCopyWith<$Res> implements $ContactEventCopyWith<$Res> {
+  factory $AddContactCopyWith(AddContact value, $Res Function(AddContact) _then) = _$AddContactCopyWithImpl;
+@useResult
+$Res call({
+ Contact contact
+});
+
+
+$ContactCopyWith<$Res> get contact;
+
+}
+/// @nodoc
+class _$AddContactCopyWithImpl<$Res>
+    implements $AddContactCopyWith<$Res> {
+  _$AddContactCopyWithImpl(this._self, this._then);
+
+  final AddContact _self;
+  final $Res Function(AddContact) _then;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? contact = null,}) {
+  return _then(AddContact(
+null == contact ? _self.contact : contact // ignore: cast_nullable_to_non_nullable
+as Contact,
+  ));
+}
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ContactCopyWith<$Res> get contact {
+  
+  return $ContactCopyWith<$Res>(_self.contact, (value) {
+    return _then(_self.copyWith(contact: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class UpdateContact implements ContactEvent {
+  const UpdateContact(this.contact);
+  
+
+ final  Contact contact;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UpdateContactCopyWith<UpdateContact> get copyWith => _$UpdateContactCopyWithImpl<UpdateContact>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateContact&&(identical(other.contact, contact) || other.contact == contact));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,contact);
+
+@override
+String toString() {
+  return 'ContactEvent.updateContact(contact: $contact)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UpdateContactCopyWith<$Res> implements $ContactEventCopyWith<$Res> {
+  factory $UpdateContactCopyWith(UpdateContact value, $Res Function(UpdateContact) _then) = _$UpdateContactCopyWithImpl;
+@useResult
+$Res call({
+ Contact contact
+});
+
+
+$ContactCopyWith<$Res> get contact;
+
+}
+/// @nodoc
+class _$UpdateContactCopyWithImpl<$Res>
+    implements $UpdateContactCopyWith<$Res> {
+  _$UpdateContactCopyWithImpl(this._self, this._then);
+
+  final UpdateContact _self;
+  final $Res Function(UpdateContact) _then;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? contact = null,}) {
+  return _then(UpdateContact(
+null == contact ? _self.contact : contact // ignore: cast_nullable_to_non_nullable
+as Contact,
+  ));
+}
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ContactCopyWith<$Res> get contact {
+  
+  return $ContactCopyWith<$Res>(_self.contact, (value) {
+    return _then(_self.copyWith(contact: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class DeleteContact implements ContactEvent {
+  const DeleteContact(this.id);
+  
+
+ final  int id;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DeleteContactCopyWith<DeleteContact> get copyWith => _$DeleteContactCopyWithImpl<DeleteContact>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteContact&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id);
+
+@override
+String toString() {
+  return 'ContactEvent.deleteContact(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DeleteContactCopyWith<$Res> implements $ContactEventCopyWith<$Res> {
+  factory $DeleteContactCopyWith(DeleteContact value, $Res Function(DeleteContact) _then) = _$DeleteContactCopyWithImpl;
+@useResult
+$Res call({
+ int id
+});
+
+
+
+
+}
+/// @nodoc
+class _$DeleteContactCopyWithImpl<$Res>
+    implements $DeleteContactCopyWith<$Res> {
+  _$DeleteContactCopyWithImpl(this._self, this._then);
+
+  final DeleteContact _self;
+  final $Res Function(DeleteContact) _then;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(DeleteContact(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

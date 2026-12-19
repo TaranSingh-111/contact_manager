@@ -17,6 +17,7 @@ abstract class ContactState with _$ContactState {
     @Default(30) int limit,
     @Default(0) int skip,
     @Default(true) bool hasMore,
+    @Default(false) bool isSyncing,
     String? errorMessage,
     String? paginationErrorMessage,
   }) = _ContactState;
