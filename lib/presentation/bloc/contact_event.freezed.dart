@@ -55,13 +55,14 @@ extension ContactEventPatterns on ContactEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoadContacts value)?  loadContacts,TResult Function( LoadMoreContacts value)?  loadMoreContacts,TResult Function( RefreshContacts value)?  refreshContacts,TResult Function( AddContact value)?  addContact,TResult Function( UpdateContact value)?  updateContact,TResult Function( DeleteContact value)?  deleteContact,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LoadContacts value)?  loadContacts,TResult Function( LoadMoreContacts value)?  loadMoreContacts,TResult Function( RefreshContacts value)?  refreshContacts,TResult Function( PendingSyncCountChanged value)?  pendingSyncCountChanged,TResult Function( AddContact value)?  addContact,TResult Function( UpdateContact value)?  updateContact,TResult Function( DeleteContact value)?  deleteContact,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that);case AddContact() when addContact != null:
+return refreshContacts(_that);case PendingSyncCountChanged() when pendingSyncCountChanged != null:
+return pendingSyncCountChanged(_that);case AddContact() when addContact != null:
 return addContact(_that);case UpdateContact() when updateContact != null:
 return updateContact(_that);case DeleteContact() when deleteContact != null:
 return deleteContact(_that);case _:
@@ -82,13 +83,14 @@ return deleteContact(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoadContacts value)  loadContacts,required TResult Function( LoadMoreContacts value)  loadMoreContacts,required TResult Function( RefreshContacts value)  refreshContacts,required TResult Function( AddContact value)  addContact,required TResult Function( UpdateContact value)  updateContact,required TResult Function( DeleteContact value)  deleteContact,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LoadContacts value)  loadContacts,required TResult Function( LoadMoreContacts value)  loadMoreContacts,required TResult Function( RefreshContacts value)  refreshContacts,required TResult Function( PendingSyncCountChanged value)  pendingSyncCountChanged,required TResult Function( AddContact value)  addContact,required TResult Function( UpdateContact value)  updateContact,required TResult Function( DeleteContact value)  deleteContact,}){
 final _that = this;
 switch (_that) {
 case LoadContacts():
 return loadContacts(_that);case LoadMoreContacts():
 return loadMoreContacts(_that);case RefreshContacts():
-return refreshContacts(_that);case AddContact():
+return refreshContacts(_that);case PendingSyncCountChanged():
+return pendingSyncCountChanged(_that);case AddContact():
 return addContact(_that);case UpdateContact():
 return updateContact(_that);case DeleteContact():
 return deleteContact(_that);}
@@ -105,13 +107,14 @@ return deleteContact(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoadContacts value)?  loadContacts,TResult? Function( LoadMoreContacts value)?  loadMoreContacts,TResult? Function( RefreshContacts value)?  refreshContacts,TResult? Function( AddContact value)?  addContact,TResult? Function( UpdateContact value)?  updateContact,TResult? Function( DeleteContact value)?  deleteContact,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LoadContacts value)?  loadContacts,TResult? Function( LoadMoreContacts value)?  loadMoreContacts,TResult? Function( RefreshContacts value)?  refreshContacts,TResult? Function( PendingSyncCountChanged value)?  pendingSyncCountChanged,TResult? Function( AddContact value)?  addContact,TResult? Function( UpdateContact value)?  updateContact,TResult? Function( DeleteContact value)?  deleteContact,}){
 final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that);case AddContact() when addContact != null:
+return refreshContacts(_that);case PendingSyncCountChanged() when pendingSyncCountChanged != null:
+return pendingSyncCountChanged(_that);case AddContact() when addContact != null:
 return addContact(_that);case UpdateContact() when updateContact != null:
 return updateContact(_that);case DeleteContact() when deleteContact != null:
 return deleteContact(_that);case _:
@@ -131,12 +134,13 @@ return deleteContact(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int limit,  int skip)?  loadContacts,TResult Function( int limit)?  loadMoreContacts,TResult Function( int limit)?  refreshContacts,TResult Function( Contact contact)?  addContact,TResult Function( Contact contact)?  updateContact,TResult Function( int id)?  deleteContact,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int limit,  int skip)?  loadContacts,TResult Function( int limit)?  loadMoreContacts,TResult Function( int limit)?  refreshContacts,TResult Function( int count)?  pendingSyncCountChanged,TResult Function( Contact contact)?  addContact,TResult Function( Contact contact)?  updateContact,TResult Function( int id)?  deleteContact,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that.limit,_that.skip);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that.limit);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that.limit);case AddContact() when addContact != null:
+return refreshContacts(_that.limit);case PendingSyncCountChanged() when pendingSyncCountChanged != null:
+return pendingSyncCountChanged(_that.count);case AddContact() when addContact != null:
 return addContact(_that.contact);case UpdateContact() when updateContact != null:
 return updateContact(_that.contact);case DeleteContact() when deleteContact != null:
 return deleteContact(_that.id);case _:
@@ -157,12 +161,13 @@ return deleteContact(_that.id);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int limit,  int skip)  loadContacts,required TResult Function( int limit)  loadMoreContacts,required TResult Function( int limit)  refreshContacts,required TResult Function( Contact contact)  addContact,required TResult Function( Contact contact)  updateContact,required TResult Function( int id)  deleteContact,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int limit,  int skip)  loadContacts,required TResult Function( int limit)  loadMoreContacts,required TResult Function( int limit)  refreshContacts,required TResult Function( int count)  pendingSyncCountChanged,required TResult Function( Contact contact)  addContact,required TResult Function( Contact contact)  updateContact,required TResult Function( int id)  deleteContact,}) {final _that = this;
 switch (_that) {
 case LoadContacts():
 return loadContacts(_that.limit,_that.skip);case LoadMoreContacts():
 return loadMoreContacts(_that.limit);case RefreshContacts():
-return refreshContacts(_that.limit);case AddContact():
+return refreshContacts(_that.limit);case PendingSyncCountChanged():
+return pendingSyncCountChanged(_that.count);case AddContact():
 return addContact(_that.contact);case UpdateContact():
 return updateContact(_that.contact);case DeleteContact():
 return deleteContact(_that.id);}
@@ -179,12 +184,13 @@ return deleteContact(_that.id);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int limit,  int skip)?  loadContacts,TResult? Function( int limit)?  loadMoreContacts,TResult? Function( int limit)?  refreshContacts,TResult? Function( Contact contact)?  addContact,TResult? Function( Contact contact)?  updateContact,TResult? Function( int id)?  deleteContact,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int limit,  int skip)?  loadContacts,TResult? Function( int limit)?  loadMoreContacts,TResult? Function( int limit)?  refreshContacts,TResult? Function( int count)?  pendingSyncCountChanged,TResult? Function( Contact contact)?  addContact,TResult? Function( Contact contact)?  updateContact,TResult? Function( int id)?  deleteContact,}) {final _that = this;
 switch (_that) {
 case LoadContacts() when loadContacts != null:
 return loadContacts(_that.limit,_that.skip);case LoadMoreContacts() when loadMoreContacts != null:
 return loadMoreContacts(_that.limit);case RefreshContacts() when refreshContacts != null:
-return refreshContacts(_that.limit);case AddContact() when addContact != null:
+return refreshContacts(_that.limit);case PendingSyncCountChanged() when pendingSyncCountChanged != null:
+return pendingSyncCountChanged(_that.count);case AddContact() when addContact != null:
 return addContact(_that.contact);case UpdateContact() when updateContact != null:
 return updateContact(_that.contact);case DeleteContact() when deleteContact != null:
 return deleteContact(_that.id);case _:
@@ -388,6 +394,72 @@ class _$RefreshContactsCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? limit = null,}) {
   return _then(RefreshContacts(
 limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class PendingSyncCountChanged implements ContactEvent {
+  const PendingSyncCountChanged(this.count);
+  
+
+ final  int count;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PendingSyncCountChangedCopyWith<PendingSyncCountChanged> get copyWith => _$PendingSyncCountChangedCopyWithImpl<PendingSyncCountChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingSyncCountChanged&&(identical(other.count, count) || other.count == count));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,count);
+
+@override
+String toString() {
+  return 'ContactEvent.pendingSyncCountChanged(count: $count)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PendingSyncCountChangedCopyWith<$Res> implements $ContactEventCopyWith<$Res> {
+  factory $PendingSyncCountChangedCopyWith(PendingSyncCountChanged value, $Res Function(PendingSyncCountChanged) _then) = _$PendingSyncCountChangedCopyWithImpl;
+@useResult
+$Res call({
+ int count
+});
+
+
+
+
+}
+/// @nodoc
+class _$PendingSyncCountChangedCopyWithImpl<$Res>
+    implements $PendingSyncCountChangedCopyWith<$Res> {
+  _$PendingSyncCountChangedCopyWithImpl(this._self, this._then);
+
+  final PendingSyncCountChanged _self;
+  final $Res Function(PendingSyncCountChanged) _then;
+
+/// Create a copy of ContactEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? count = null,}) {
+  return _then(PendingSyncCountChanged(
+null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

@@ -6,6 +6,8 @@ abstract class ContactRepo {
     required int skip,
   });
 
+  Stream<int> watchPendingSyncCount();
+
   Future<List<Contact>> fetchContacts({
     required int limit,
     required int skip,

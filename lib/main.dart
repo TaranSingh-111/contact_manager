@@ -9,7 +9,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-void main() {
+import 'core/background/contact_sync_worker.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initWorkmanager();
+
   final dio = Dio(
     BaseOptions(
       baseUrl: 'https://dummyjson.com',
@@ -42,6 +47,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: Homescreen());
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Homescreen(),
+    );
   }
 }

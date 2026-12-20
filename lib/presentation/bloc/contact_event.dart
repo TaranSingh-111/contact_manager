@@ -19,6 +19,8 @@ sealed class ContactEvent with _$ContactEvent {
     @Default(30) int limit,
   }) = RefreshContacts;
 
+  const factory ContactEvent.pendingSyncCountChanged(int count) = PendingSyncCountChanged;
+
   const factory ContactEvent.addContact(Contact contact) = AddContact;
 
   const factory ContactEvent.updateContact(Contact contact) = UpdateContact;

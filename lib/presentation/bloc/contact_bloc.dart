@@ -8,14 +8,20 @@ import 'contact_state.dart';
 
 class ContactBloc extends Bloc<ContactEvent, ContactState> {
   final ContactRepo _contactRepo;
+  StreamSubscription<int>? _pendingCountSubscription;
 
   ContactBloc({required this._contactRepo}) : super(const ContactState()) {
     on<LoadContacts>(_onLoadContacts);
     on<LoadMoreContacts>(_onLoadMoreContacts);
     on<RefreshContacts>(_onRefreshContacts);
+    on<PendingSyncCountChanged>(_onPendingSyncCountChanged);
     on<AddContact>(_onAddContacts);
     on<UpdateContact>(_onUpdateContact);
     on<DeleteContact>(_onDeleteContact);
+
+    _pendingCountSubscription = _contactRepo
+    .watchPendingSyncCount()
+    .listen((count) => add(ContactEvent.pendingSyncCountChanged(count)));
   }
 
   Future<void> _onLoadContacts(
@@ -278,5 +284,15 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
         ),
       );
     }
+  }
+
+  void _onPendingSyncCountChanged(PendingSyncCountChanged event, Emitter<ContactState> emit)  {
+    emit(state.copyWith(pendingSyncCount: event.count));
+  }
+
+  @override
+  Future<void> close() {
+    _pendingCountSubscription?.cancel();
+    return super.close();
   }
 }

@@ -1,3 +1,4 @@
+
 import 'package:contact_manager/core/exceptions/contact_exception.dart';
 import 'package:contact_manager/data/database/contact_database.dart';
 import 'package:contact_manager/data/models/contact_model.dart';
@@ -20,38 +21,73 @@ class ContactLocalDataSource {
     return query.watch().map((rows) => rows.map(_toModel).toList());
   }
 
+  Stream<int> watchPendingSyncCount() {
+    final countExp = _database.contacts.id.count();
+    final query = _database.selectOnly(_database.contacts)
+      ..addColumns([countExp])
+      ..where(_database.contacts.isSynced.equals(0));
+
+    return query.watchSingle().map((row) => row.read(countExp) ?? 0);
+  }
+
   Future<List<ContactModel>> getContacts({
     required int limit,
     required int skip,
   }) => _guard(() async {
-    final rows =  await (_database.select(_database.contacts)
-        ..orderBy([(t) => OrderingTerm.asc(t.id)])
-        ..limit(limit, offset: skip))
-        .get();
+    final rows =
+        await (_database.select(_database.contacts)
+              ..orderBy([(t) => OrderingTerm.asc(t.id)])
+              ..limit(limit, offset: skip))
+            .get();
 
     return rows.map(_toModel).toList();
   });
 
+  Future<List<ContactModel>> getUnsyncedContacts() => _guard(() async {
+    final rows = await (_database.select(
+      _database.contacts,
+    )..where((t) => t.isSynced.equals(0))).get();
+    return rows.map(_toModel).toList();
+  });
+
+  Future<void> markAsSynced(int id) => _guard(() async {
+    await (_database.update(_database.contacts)..where((t) => t.id.equals(id)))
+        .write(const ContactsCompanion(isSynced: Value(1)));
+  });
+
   Future<void> upsertContacts(List<ContactModel> contacts) => _guard(() async {
     await _database.batch((batch) {
-      batch.insertAllOnConflictUpdate(
-        _database.contacts,
-        contacts.map(_toCompanion).toList(),
-      );
+      for (final contact in contacts) {
+        batch.insert(
+          _database.contacts,
+          _toCompanion(contact, isSynced: true),
+          onConflict: DoUpdate(
+            (Contacts old) => _toCompanion(contact, isSynced: true),
+            where: (Contacts old) => old.isSynced.equals(1),
+          ),
+        );
+      }
     });
   });
 
-  Future<ContactModel> insertContact(ContactModel contact) => _guard(() async {
+  Future<ContactModel> insertContact(
+    ContactModel contact, {
+    bool isSynced = true,
+  }) => _guard(() async {
     final row = await _database
         .into(_database.contacts)
-        .insertReturning(_toCompanion(contact));
+        .insertReturning(_toCompanion(contact, isSynced: isSynced));
     return _toModel(row);
   });
 
-  Future<ContactModel> updateContact(ContactModel contact) => _guard(() async {
-    final updatedRows = await (_database.update(_database.contacts)
-      ..where((t) => t.id.equals(contact.id)))
-        .writeReturning(_toCompanion(contact));
+  Future<ContactModel> updateContact(
+    ContactModel contact, {
+    bool isSynced = true,
+  }) => _guard(() async {
+    final updatedRows =
+        await (_database.update(_database.contacts)
+              ..where((t) => t.id.equals(contact.id)))
+            .writeReturning(_toCompanion(contact, isSynced: isSynced));
 
     if (updatedRows.isEmpty) {
       throw ContactException('Contact not found.');
@@ -60,22 +96,24 @@ class ContactLocalDataSource {
   });
 
   Future<void> deleteContact(int id) => _guard(() async {
-    await (_database.delete(_database.contacts)
-      ..where((t) => t.id.equals(id)))
-        .go();
+    await (_database.delete(
+      _database.contacts,
+    )..where((t) => t.id.equals(id))).go();
   });
 
-  ContactsCompanion _toCompanion(ContactModel contact) {
+  ContactsCompanion _toCompanion(ContactModel contact, {bool isSynced = true}) {
     return ContactsCompanion(
       id: contact.id > 0 ? Value(contact.id) : const Value.absent(),
       firstName: Value(contact.firstName),
       lastName: Value(contact.lastName),
       email: Value(contact.email),
       phone: Value(contact.phone),
+      isSynced: Value(isSynced ? 1 : 0),
+      updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
     );
   }
 
-  ContactModel _toModel(ContactRow row)  {
+  ContactModel _toModel(ContactRow row) {
     return ContactModel(
       id: row.id,
       firstName: row.firstName ?? '',

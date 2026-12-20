@@ -1,3 +1,4 @@
+import 'package:contact_manager/presentation/widgets/sync_status_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,11 +42,9 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   void _openAddContactForm() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const ContactFormScreen(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const ContactFormScreen()));
   }
 
   @override
@@ -115,48 +114,63 @@ class _HomescreenState extends State<Homescreen> {
               state.paginationStatus == PaginationStatus.loadingMore ||
               state.paginationStatus == PaginationStatus.error;
 
-          return RefreshIndicator(
-            onRefresh: _onRefresh,
-            child: ListView.separated(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: state.contacts.length + (showBottomRow ? 1 : 0),
-              separatorBuilder: (context, index) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                if (index >= state.contacts.length) {
-                  if (state.paginationStatus == PaginationStatus.error) {
-                    return Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Column(
-                        children: [
-                          Text(
-                            state.paginationErrorMessage ??
-                                'Failed to load more contacts',
-                            textAlign: TextAlign.center,
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              context.read<ContactBloc>().add(
-                                const ContactEvent.loadMoreContacts(),
-                              );
-                            },
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
+          return Column(
+            children: [
+              SyncStatusBanner(
+                pendingSyncCount: state.pendingSyncCount,
+                isSyncing: state.isSyncing,
+                onRetry: () {
+                  context.read<ContactBloc>().add(const ContactEvent.refreshContacts());
+                },
+              ),
 
-                  return const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: _onRefresh,
+                  child: ListView.separated(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: state.contacts.length + (showBottomRow ? 1 : 0),
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      if (index >= state.contacts.length) {
+                        if (state.paginationStatus == PaginationStatus.error) {
+                          return Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                              children: [
+                                Text(
+                                  state.paginationErrorMessage ??
+                                      'Failed to load more contacts',
+                                  textAlign: TextAlign.center,
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    context.read<ContactBloc>().add(
+                                      const ContactEvent.loadMoreContacts(),
+                                    );
+                                  },
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
 
-                final contact = state.contacts[index];
-                return _ContactTile(contact: contact);
-              },
-            ),
+                        return const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+
+                      final contact = state.contacts[index];
+                      return _ContactTile(contact: contact);
+                    },
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -165,7 +179,7 @@ class _HomescreenState extends State<Homescreen> {
 }
 
 class _ContactTile extends StatelessWidget {
-  const _ContactTile({ required this.contact});
+  const _ContactTile({required this.contact});
 
   final Contact contact;
 
